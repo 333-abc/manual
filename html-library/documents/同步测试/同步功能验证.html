@@ -84,3 +84,5 @@ $('settings').onclick=()=>{$('modal').classList.add('open');updateStatus()};$('c
 $('lang').onclick=()=>{en=!en;document.documentElement.lang=en?'en':'zh-CN';$('lang').textContent=en?'中文':'English';$('subtitle').textContent=t('全球运营商 · 2G / 3G / 4G / 5G · APN · MCC/MNC','Worldwide mobile networks · 2G / 3G / 4G / 5G · APN · MCC/MNC');$('mapTitle').textContent=t('世界地图','World map');$('search').placeholder=t('搜索国家 / 运营商 / MCC MNC / APN','Search country / carrier / MCC MNC / APN');$('export').textContent=t('导出 CSV','Export CSV');$('refresh').textContent=t('刷新全球数据库','Refresh global data');document.querySelectorAll('[data-i]').forEach(e=>{let a=dict[e.dataset.i];if(a)e.textContent=a[en?1:0]});fillSelect();render();paintBandMap();search()};
 restore();rebuild();if(netSource==='seed'||apnSource==='seed')refresh();
 </script></body></html>
+
+<!-- local-sync-regression -->
