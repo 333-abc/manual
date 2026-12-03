@@ -1,0 +1,68 @@
+{
+  "ESP32/TTL_CMOS_分开对比_交互兼容图.html": {
+    "id": "36f10853-a218-47c2-9edd-cc691d1756dc",
+    "title": "TTL 与 CMOS 电平兼容性 · 交互图解",
+    "fileName": "TTL_CMOS_分开对比_交互兼容图.html",
+    "updated": "2026-11-24T17:49:40.3068977+08:00"
+  },
+  "工具/代码对比工具_全屏版.html": {
+    "id": "3de11c6c-c116-4250-a03e-e6a62decd3df",
+    "title": "代码变化一眼看懂｜本地代码对比工具",
+    "fileName": "代码对比工具_全屏版.html",
+    "updated": "2026-11-24T17:48:30.2835912+08:00"
+  },
+  "测量工具/Universal_Coordinate_Studio_CN_EN_Distance.html": {
+    "id": "459e7e97-6d4c-485c-a122-a318958bd1d6",
+    "title": "Universal Coordinate Studio | 通用等比例坐标工具",
+    "fileName": "Universal_Coordinate_Studio_CN_EN_Distance.html",
+    "updated": "2026-11-30T14:04:20.6656894+08:00"
+  },
+  "通信资料/RM520N-GL_OAI_5G_SA_Troubleshooting.html": {
+    "id": "4b9d5248-d9a2-4de0-b0b5-d99d7885507d",
+    "title": "RM520N-GL × OAI | 5G SA Troubleshooting",
+    "fileName": "RM520N-GL_OAI_5G_SA_Troubleshooting.html",
+    "updated": "2026-12-01T19:15:15.9123171+08:00"
+  },
+  "通信资料/所有运营商频段-apn.html": {
+    "id": "50b0e084-429d-42b4-9311-73e36683fbd1",
+    "title": "全球网络运营商与通信频段矩阵表",
+    "fileName": "所有运营商频段-apn.html",
+    "updated": "2026-11-13T18:37:41.7632891+08:00"
+  },
+  "通信资料/中国运营商.html": {
+    "id": "5c50398c-1d36-437f-ae72-5d312d507862",
+    "title": "中国（大陆/港澳台）运营商 · 频段与APN汇总",
+    "fileName": "中国运营商.html",
+    "updated": "2026-12-03T09:15:52.6029237+08:00"
+  },
+  "测量工具/坐标测距.html": {
+    "id": "7d1772b0-a155-4d6b-9463-7d4fdf681b9f",
+    "title": "Universal Coordinate Studio | 通用等比例坐标工具",
+    "fileName": "坐标测距.html",
+    "updated": "2026-11-30T14:04:02.0209454+08:00"
+  },
+  "通信资料/Universal_Coordinate_Studio_CN_EN_Distance.html": {
+    "id": "9bb79690-6297-458f-9180-56e5e8ce440c",
+    "title": "Universal Coordinate Studio | 通用等比例坐标工具",
+    "fileName": "Universal_Coordinate_Studio_CN_EN_Distance.html",
+    "updated": "2026-11-18T15:35:28.6607684+08:00"
+  },
+  "金手指接口线序_pcie_m2/Raspberry_Pi_5_PCIe_16PIN_Pinout.html": {
+    "id": "a6d5228f-1fb2-4aa9-bf58-c82062274ccd",
+    "title": "Raspberry Pi 5 PCIe FFC 16PIN 线序图",
+    "fileName": "Raspberry_Pi_5_PCIe_16PIN_Pinout.html",
+    "updated": "2026-12-01T19:15:50.8496407+08:00"
+  },
+  "金手指接口线序_pcie_m2/PCIe_TO_MiniPCIe_HAT_Plus_Pinout_EN.html": {
+    "id": "d86ceaef-0eee-4cb6-abc1-d570b20f4c20",
+    "title": "miniPCIE_wifi",
+    "fileName": "PCIe_TO_MiniPCIe_HAT_Plus_Pinout_EN.html",
+    "updated": "2026-11-30T14:05:20.4240777+08:00"
+  },
+  "ESP32/ESP32全系列芯片对比表.html": {
+    "id": "fc668d94-0943-4cfc-8324-b155f352305b",
+    "title": "ESP32 全系列芯片对比表 | SHIELD-X 项目选型参考",
+    "fileName": "ESP32全系列芯片对比表.html",
+    "updated": "2026-11-21T15:39:47.2226882+08:00"
+  }
+}

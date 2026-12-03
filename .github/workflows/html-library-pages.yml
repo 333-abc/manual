@@ -1,0 +1,40 @@
+name: 发布 HTML 文库
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/configure-pages@v5
+      - name: 保留仓库已有网页
+        run: |
+          mkdir -p _site
+          cp -a docs/. _site/
+      - name: 生成分类和全文搜索索引
+        run: python html-library/build.py --output _site/library
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - name: 发布
+        id: deployment
+        uses: actions/deploy-pages@v4

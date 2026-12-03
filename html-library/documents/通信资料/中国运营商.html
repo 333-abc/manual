@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中国（大陆/港澳台）运营商 · 频段与APN汇总</title>
+    <style>
+        :root {
+            --bg: #f8f9fb;
+            --card: #ffffff;
+            --text: #1a1a2e;
+            --muted: #6b7280;
+            --line: #e5e7eb;
+            --accent: #2563eb;
+            --accent-soft: #eff6ff;
+            --region-cn: #dc2626;
+            --region-hk: #d97706;
+            --region-mo: #059669;
+            --region-tw: #7c3aed;
+            --radius: 10px;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            padding: 28px 18px 60px;
+        }
+        .page {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+        header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            margin: 0 0 8px;
+            letter-spacing: -0.02em;
+        }
+        header p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 14px;
+        }
+        .badge {
+            font-size: 0.78rem;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 500;
+        }
+        .notice {
+            background: #fffbe6;
+            border: 1px solid #fde68a;
+            border-radius: var(--radius);
+            padding: 14px 18px;
+            font-size: 0.88rem;
+            color: #92400e;
+            margin-bottom: 32px;
+            line-height: 1.7;
+        }
+        .notice strong { font-weight: 600; }
+
+        .region {
+            margin-bottom: 40px;
+        }
+        .region-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .region-header h2 {
+            font-size: 1.3rem;
+            font-weight: 650;
+            margin: 0;
+            letter-spacing: -0.01em;
+        }
+        .region-tag {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 6px;
+            color: #fff;
+            letter-spacing: 0.02em;
+        }
+        .tag-cn { background: var(--region-cn); }
+        .tag-hk { background: var(--region-hk); }
+        .tag-mo { background: var(--region-mo); }
+        .tag-tw { background: var(--region-tw); }
+
+        .table-wrap {
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--line);
+            overflow-x: auto;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            min-width: 640px;
+        }
+        thead th {
+            text-align: left;
+            padding: 12px 14px;
+            background: #f1f5f9;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            border-bottom: 1px solid var(--line);
+            white-space: nowrap;
+        }
+        tbody td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top;
+        }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: #fafbfc; }
+        .op-name {
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .op-note {
+            display: block;
+            font-weight: 400;
+            font-size: 0.76rem;
+            color: var(--muted);
+            margin-top: 1px;
+        }
+        .band {
+            display: inline-block;
+            font-family: "SF Mono", "Cascadia Code", "Consolas", monospace;
+            font-size: 0.78rem;
+            background: #f1f5f9;
+            padding: 1px 7px;
+            border-radius: 4px;
+            margin: 1px 2px 1px 0;
+            white-space: nowrap;
+        }
+        .band-5g {
+            background: #eef2ff;
+            color: #4338ca;
+        }
+        .apn {
+            font-family: "SF Mono", "Cascadia Code", "Consolas", monospace;
+            font-size: 0.82rem;
+            background: #ecfdf5;
+            color: #065f46;
+            padding: 1px 8px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+        .apn-alt {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .apn-empty {
+            color: var(--muted);
+            font-style: italic;
+            font-size: 0.82rem;
+        }
+        .section-note {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 8px;
+            padding-left: 2px;
+        }
+
+        .footer {
+            margin-top: 48px;
+            padding-top: 20px;
+            border-top: 1px solid var(--line);
+            font-size: 0.8rem;
+            color: var(--muted);
+            text-align: center;
+            line-height: 1.8;
+        }
+        .footer a { color: var(--accent); text-decoration: none; }
+
+        @media (max-width: 600px) {
+            body { padding: 18px 10px 40px; }
+            header h1 { font-size: 1.45rem; }
+            table { font-size: 0.8rem; }
+            thead th, tbody td { padding: 10px 10px; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <header>
+        <h1>中国（大陆 · 港澳台）运营商</h1>
+        <p>频段与 APN 信息汇总</p>
+        <div class="badge-row">
+            <span class="badge">4G LTE Band</span>
+            <span class="badge">5G NR Band</span>
+            <span class="badge">APN 接入点</span>
+        </div>
+    </header>
+
+    <div class="notice">
+        <strong>使用提示：</strong>APN 通常由手机自动配置，仅在无法上网时可尝试手动填写。部分物联网卡、企业合约卡或特殊套餐的 APN 可能不同，应以运营商提供的参数为准。频段列为各运营商<strong>主要商用频段</strong>，非全部授权频段；实际可用频段还取决于当地网络覆盖和终端支持。
+    </div>
+
+    <!-- 中国大陆 -->
+    <section class="region">
+        <div class="region-header">
+            <span class="region-tag tag-cn">大陆</span>
+            <h2>中国大陆</h2>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:18%">运营商</th>
+                        <th style="width:38%">主要频段</th>
+                        <th style="width:44%">通用 APN</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="op-name">中国移动<span class="op-note">China Mobile</span></td>
+                        <td>
+                            <strong>4G:</strong>
+                            <span class="band">B3</span><span class="band">B8</span><span class="band">B34</span><span class="band">B38</span><span class="band">B39</span><span class="band">B40</span>
+                            <br>
+                            <strong>5G:</strong>
+                            <span class="band band-5g">n41</span><span class="band band-5g">n28</span><span class="band band-5g">n79</span>
+                        </td>
+                        <td>
+                            <span class="apn">cmnet</span>
+                            <span class="apn apn-alt">cmiot</span> <span style="font-size:0.76rem;color:var(--muted)">(物联网)</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="op-name">中国联通<span class="op-note">China Unicom</span></td>
+                        <td>
+                            <strong>4G:</strong>
+                            <span class="band">B1</span><span class="band">B3</span><span class="band">B8</span><span class="band">B40</span>
+                            <br>
+                            <strong>5G:</strong>
+                            <span class="band band-5g">n78</span><span class="band band-5g">n1</span><span class="band band-5g">n8</span>
+                        </td>
+                        <td>
+                            <span class="apn">3gnet</span>
+                            <span class="apn">wonet</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="op-name">中国电信<span class="op-note">China Telecom</span></td>
+                        <td>
+                            <strong>4G:</strong>
+                            <span class="band">B1</span><span class="band">B3</span><span class="band">B5</span><span class="band">B40</span>
+                            <br>
+                            <strong>5G:</strong>
+                            <span class="band band-5g">n78</span><span class="band band-5g">n1</span><span class="band band-5g">n5</span>
+                        </td>
+                        <td>
+                            <span class="apn">ctnet</span>
+                            <span class="apn apn-alt">ctwap</span> <span style="font-size:0.76rem;color:var(--muted)">(彩信/旧式)</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="op-name">中国广电<span class="op-note">China Broadnet</span></td>
+                        <td>
+                            <strong>4G:</strong>
+                            <span class="band">B3</span><span class="band">B8</span><span class="band">B34</span><span class="band">B38</span><span class="band">B39</span><span class="band">B40</span>
+                            <br>
+                            <strong>5G:</strong>
+                            <span class="band band-5g">n28</span><span class="band band-5g">n41</span><span class="band band-5g">n79</span>
+                        </td>
+                        <td>
+                            <span class="apn">cbnet</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="section-note">大陆运营商 2G/3G 网络正在或已经关退。广电 4G 为共享网络，无自建 2G/3G。</p>
+    </section>
+
+    <!-- 香港 -->
+    <section class="region">
+        <div class="region-header">
+            <span class="region-tag tag-hk">香港</span>
+            <h2>中国香港</h2>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:20%">运营商</th>
+                        <th style="width:36%">主要频段</th>
+                        <th style="width:44%">通用 APN</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="op-name">CSL<span class="op-note">香港电讯</span></td>
+                        <td>
+                            <strong>4G:</strong>
+                            <span class="band">B1</span><span class="band">B3</span><span class="band">B7</span><span class="band">B8</span>
+                            <br>
+                            <strong>5G:</strong>
+                            <span class="band band-5g">n78</span><span class="band band-5g">n79</span>
+                        </td>
+                        <td>
+                            <span class="apn">hkcsl</span>
+                            <span class="apn apn-alt">HK.INTERNET</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="op-name">SmarTone<span class="op-note">数码通</span></td>
+                        <td>
+                            <strong>4G:</strong>
+                            <span class="band">B1</span><span class="band">B3</span><span class="band">B7</span><span class="band">B8</span>
+                            <br>
+                            <strong>5G:</strong>
+                            <span class="band band-5g">n78</span>
+                        </td>
+                        <td>
+                            <span class="apn">SmarTone-Vodafone</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="op-name">3HK<span class="op-note">和记电讯</span></td>
+                        <td>
+                            <strong>4G:</strong>
+                            <span class="band">B1</span><span class="band">B3</span><span class="band">B7</span><span class="band">B8</span><span class="band">B40</span>
+                            <br>
+                            <strong>5G:</strong>
+                            <span class="band band-5g">n78</span>
+                        </td>
+                        <td>
+                            <span class="apn">mobile.three.com.hk</span>
+                            <span class="apn apn-alt">3netaccess</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="op-name">CMHK<span class="op-note">中国移动香港</span></td>
+                        <td>
+                            <strong>4G:</strong>
+                            <span class="band">B1</span><span class="band">B3</span><span class="band">B7</span><span class="band">B8</span><span class="band">B40</span>
+                            <br>
+                            <strong>5G:</strong>
+                            <span class="band band-5g">n78</span><span class="band band-5g">n79</span>
+                        </td>
+                        <td>
+                            <span class="apn">CMHK</span>
+                            <span class="apn apn-alt">cmlink</span> <span style="font-size:0.76rem;color:var(--muted)">(CMLink卡)</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="section-note">香港已全面关闭 2G，3G 亦在陆续关退中。部分储值卡需开启数据漫游才能上网。</p>
+    </section>
+
+    <!-- 澳门 -->
+    <section class="region">
+        <div class="region-header">
+            <span class="region-tag tag-mo">澳门</span>
+            <h2>中国澳门</h2>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:22%">运营商</th>
+                        <th style="width:34%">主要频段</th>
+                        <th style="width:44%">通用 APN</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="op-name">CTM<span class="op-note">澳门电讯</span></td>
+                        <td>
+                            <strong>4G:</strong>
+                            <span class="band">B1</span><span class="band">B3</span><span class="band">B7</span><span class="band">B8</span>
+                            <br>
+                            <strong>5G:</strong>
+                            <span class="band band-5g">n78</span>
+                            <span class="band band-5g">n28</span> <span style="font-size:0.72rem;color:var(--muted)">(700MHz)</span>
+                        </td>
+                        <td>
+                            <span class="apn">ctm-mobile</span>
+                            <span class="apn apn-alt">ctm</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="op-name">3 Macau<span class="op-note">和记电话（澳门）</span></td>
+                        <td>
+                            <strong>4G:</strong>
+                            <span class="band">B1</span><span class="band">B3</span><span class="band">B8</span>
+                            <br>
+                            <strong>5G:</strong>
+                            <span class="band band-5g">n78</span>
+                        </td>
+                        <td>
+                            <span class="apn">mobile.three.com.mo</span>
+                            <span class="apn apn-alt">3gprepaid</span> <span style="font-size:0.76rem;color:var(--muted)">(预付卡)</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="op-name">SmarTone Macau<span class="op-note">澳门数码通</span></td>
+                        <td>
+                            <strong>4G:</strong>
+                            <span class="band">B1</span><span class="band">B3</span><span class="band">B8</span>
+                            <br>
+                            <strong>5G:</strong>
+                            <span class="band band-5g">n78</span>
+                        </td>
+                        <td>
+                            <span class="apn">smartweb</span>
+                            <span class="apn apn-alt">smartgprs</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="op-name">China Telecom Macau<span class="op-note">中国电信（澳门）</span></td>
+                        <td>
+                            <strong>4G:</strong>
+                            <span class="band">B1</span><span class="band">B3</span>
+                            <br>
+                            <strong>5G:</strong>
+                            <span class="band band-5g">n78</span> <span style="font-size:0.72rem;color:var(--muted)">(共享/漫游)</span>
+                        </td>
+                        <td>
+                            <span class="apn">CTExcel</span>
+                            <span class="apn apn-alt">ctnet</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="section-note">澳门 5G 频谱还包含 700MHz（n28）及 4.8–4.86GHz 等，各运营商分配不同。中国电信（澳门）部分业务为漫游性质。</p>
+    </section>
+
+    <!-- 台湾 -->
+    <section class="region">
+        <div class="region-header">
+            <span class="region-tag tag-tw">台湾</span>
+            <h2>中国台湾</h2>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:22%">运营商</th>
+                        <th style="width:34%">主要频段</th>
+                        <th style="width:44%">通用 APN</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="op-name">中华电信<span class="op-note">Chunghwa Telecom</span></td>
+                        <td>
+                            <strong>4G:</strong>
+                            <span class="band">B1</span><span class="band">B3</span><span class="band">B7</span><span class="band">B8</span>
+                            <br>
+                            <strong>5G:</strong>
+                            <span class="band band-5g">n78</span>
+                            <span class="band band-5g">n257</span> <span style="font-size:0.72rem;color:var(--muted)">(mmWave)</span>
+                        </td>
+                        <td>
+                            <span class="apn">internet</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="op-name">远传电信<span class="op-note">FarEasTone</span></td>
+                        <td>
+                            <strong>4G:</strong>
+                            <span class="band">B1</span><span class="band">B3</span><span class="band">B7</span><span class="band">B28</span>
+                            <br>
+                            <strong>5G:</strong>
+                            <span class="band band-5g">n78</span>
+                        </td>
+                        <td>
+                            <span class="apn">internet</span>
+                            <span class="apn apn-alt">fetnet01</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="op-name">台湾大哥大<span class="op-note">Taiwan Mobile</span></td>
+                        <td>
+                            <strong>4G:</strong>
+                            <span class="band">B1</span><span class="band">B3</span><span class="band">B28</span>
+                            <br>
+                            <strong>5G:</strong>
+                            <span class="band band-5g">n78</span>
+                            <span class="band band-5g">n28</span>
+                        </td>
+                        <td>
+                            <span class="apn">internet</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="op-name">亚太电信<span class="op-note">APT / GT</span></td>
+                        <td>
+                            <strong>4G:</strong>
+                            <span class="band">B1</span><span class="band">B3</span><span class="band">B8</span><span class="band">B28</span>
+                            <br>
+                            <strong>5G:</strong>
+                            <span class="band band-5g">n78</span> <span style="font-size:0.72rem;color:var(--muted)">(与远传共网)</span>
+                        </td>
+                        <td>
+                            <span class="apn">gtnet</span>
+                            <span class="apn apn-alt">internet</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="section-note">台湾 3G 已于 2024 年底全面关闭。亚太电信已与远传电信合并，网络逐步整合中，APN 以远传/GT 参数为准。</p>
+    </section>
+
+    <div class="footer">
+        <p>整理日期：2026年12月 · 信息来自运营商公开资料及终端配置库</p>
+        <p>频段与 APN 可能随网络演进调整，具体以当地运营商最新说明为准。</p>
+    </div>
+
+</div>
+</body>
+</html>

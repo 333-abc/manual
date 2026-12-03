@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="static">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>HTML 文库</title>
+  <link rel="icon" href="./favicon.ico">
+  <link rel="stylesheet" href="./app.css">
+  <script src="./catalog.js" defer></script>
+  <script src="./static-api.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-inner">
+      <button type="button" class="brand" id="home" aria-label="返回文档列表">
+        <span class="logo"><img src="./logo.png" width="32" height="36" alt=""></span>
+        <span>HTML 文库</span>
+      </button>
+      <div class="top-actions">
+        <span id="mode" class="mode"><i></i><span></span></span>
+        <button type="button" class="primary manage" id="upload" hidden><span class="plus" aria-hidden="true">＋</span> 上传 HTML</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="library" class="shell" aria-labelledby="library-title">
+      <div class="hero">
+        <div>
+          <h1 id="library-title">文档库</h1>
+        </div>
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+          <input type="search" id="search" maxlength="180" aria-label="搜索文档" placeholder="搜索标题、文件名或正文">
+        </label>
+      </div>
+      <div class="workbench">
+        <aside class="sidebar" aria-label="文档分类">
+          <h2>分类</h2>
+          <nav id="categories" aria-label="按分类筛选"></nav>
+        </aside>
+        <section class="results" aria-labelledby="result-title">
+          <div class="result-head">
+            <h2 id="result-title">全部文档</h2>
+            <span id="count" aria-live="polite"></span>
+          </div>
+          <div id="results" class="cards"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="reader" class="reader" hidden aria-labelledby="reader-title">
+      <div class="reader-head">
+        <button type="button" class="secondary" id="back">← 返回文库</button>
+        <div class="reader-label"><h1 id="reader-title"></h1><span id="reader-meta"></span></div>
+        <button type="button" class="secondary" id="fullscreen">全屏阅读</button>
+        <button type="button" class="secondary manage" id="edit" hidden>编辑信息</button>
+        <button type="button" class="secondary" id="download">下载原文件</button>
+      </div>
+      <iframe id="preview" sandbox="allow-scripts" allow="fullscreen" allowfullscreen referrerpolicy="no-referrer" title="HTML 文档预览"></iframe>
+    </section>
+    <p id="notice" class="notice" role="status" hidden></p>
+  </main>
+  <button type="button" id="exit-focus" class="secondary" hidden>退出纯网页阅读</button>
+
+  <dialog id="editor">
+    <form id="form">
+      <div class="dialog-head">
+        <h2 id="dialog-title">上传 HTML</h2>
+        <button type="button" class="close" id="close" aria-label="关闭">×</button>
+      </div>
+      <label class="file-field" id="file-field">选择 HTML 文件
+        <input type="file" id="file" name="file" accept=".html,.htm,text/html">
+        <span>支持 .html 和 .htm，单个文件最多 25 MB。</span>
+      </label>
+      <label>文档标题<input name="title" id="title" type="text" maxlength="160" placeholder="留空时读取网页标题"></label>
+      <label>分类<input name="category" id="category" type="text" maxlength="50" list="category-options" placeholder="选择或输入新分类"></label>
+      <datalist id="category-options"></datalist>
+      <p id="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" id="delete" class="danger" hidden>删除文档</button>
+        <button type="button" id="cancel" class="secondary">取消</button>
+        <button type="submit" id="save" class="primary">上传</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

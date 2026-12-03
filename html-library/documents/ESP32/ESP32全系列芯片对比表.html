@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 全系列芯片对比表 | SHIELD-X 项目选型参考</title>
+<style>
+:root{
+  --bg:#0d1117; --bg2:#161b22; --bg3:#1c2430; --line:#2a3441;
+  --txt:#e6edf3; --txt2:#9fb0c3; --txt3:#6b7d90;
+  --acc:#2f81f7; --acc2:#3fb950; --warn:#d29922; --bad:#f85149;
+  --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,'WenQuanYi Micro Hei',monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','WenQuanYi Micro Hei',sans-serif;
+  font-size:14px;line-height:1.5}
+header{padding:24px 28px 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#131a24,#0d1117)}
+h1{margin:0 0 6px;font-size:21px;letter-spacing:.3px}
+h1 span{color:var(--acc)}
+.sub{color:var(--txt2);font-size:13px}
+.sub b{color:var(--warn)}
+.wrap{padding:18px 28px 60px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.toolbar input[type=search]{background:var(--bg2);border:1px solid var(--line);color:var(--txt);
+  padding:8px 12px;border-radius:7px;font-size:13px;min-width:230px;outline:none}
+.toolbar input[type=search]:focus{border-color:var(--acc)}
+.btn{background:var(--bg2);border:1px solid var(--line);color:var(--txt2);padding:7px 11px;
+  border-radius:7px;cursor:pointer;font-size:12.5px;user-select:none}
+.btn:hover{border-color:var(--acc);color:var(--txt)}
+.btn.on{background:rgba(47,129,247,.16);border-color:var(--acc);color:#a5cfff}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg .btn{border:0;border-radius:0;border-right:1px solid var(--line)}
+.seg .btn:last-child{border-right:0}
+.stats{color:var(--txt3);font-size:12.5px;margin:0 0 10px}
+.stats b{color:var(--acc2)}
+.tablebox{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:78vh;background:var(--bg2)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:12.8px}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+thead th{position:sticky;top:0;z-index:6;background:#1b2534;font-size:11.8px;color:var(--txt2);
+  font-weight:600;letter-spacing:.2px;cursor:pointer;border-right:1px solid var(--line);border-bottom:1px solid #3a4658}
+thead th:hover{color:#a5cfff;background:#22304a}
+thead th .ar{color:var(--txt3);font-size:10px;margin-left:4px}
+thead th.sorted{color:#a5cfff;background:#22304a}
+thead th.sorted .ar{color:var(--acc)}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:#1d2836}
+tbody tr.hl{background:rgba(210,153,34,.08)}
+tbody tr.hl:hover{background:rgba(210,153,34,.14)}
+.sticky0,.sticky1{position:sticky;background:var(--bg2);z-index:3}
+.sticky0{left:0;z-index:5;box-shadow:1px 0 0 var(--line)}
+.sticky1{z-index:4}
+tbody tr:hover .sticky0,tbody tr:hover .sticky1{background:#1d2836}
+tbody tr.hl .sticky0,tbody tr.hl .sticky1{background:#20293a}
+thead .sticky0,thead .sticky1{z-index:8;background:#1b2534}
+thead th.sorted.sticky0,thead th.sorted.sticky1{background:#22304a}
+.model{font-family:var(--mono);font-weight:600;color:#fff;font-size:12.6px}
+.series{color:var(--txt3);font-size:11px;margin-top:2px;font-family:var(--mono)}
+.yr{color:var(--txt3);font-family:var(--mono);font-size:11.5px}
+.yes{color:var(--acc2);font-weight:600}
+.no{color:#4d5b6b}
+.mid{color:var(--warn);font-weight:600}
+.tag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10.5px;margin:1px 3px 1px 0;
+  background:var(--bg3);border:1px solid var(--line);color:var(--txt2)}
+.tag.g{background:rgba(63,185,80,.13);border-color:rgba(63,185,80,.35);color:#7ee2a0}
+.tag.r{background:rgba(248,81,73,.13);border-color:rgba(248,81,73,.35);color:#ff9d97}
+.tag.y{background:rgba(210,153,34,.13);border-color:rgba(210,153,34,.35);color:#f0c674}
+.tag.b{background:rgba(47,129,247,.14);border-color:rgba(47,129,247,.38);color:#a5cfff}
+.num{font-family:var(--mono);text-align:right}
+.bar{position:relative;min-width:110px}
+.bar i{position:absolute;left:0;top:50%;transform:translateY(-50%);height:6px;border-radius:3px;
+  background:linear-gradient(90deg,#2f81f7,#3fb950);opacity:.5}
+.bar span{position:relative;padding-left:2px;font-family:var(--mono);font-size:11.5px}
+.note{color:var(--txt2);font-size:11.5px;white-space:normal;min-width:280px;max-width:420px;line-height:1.45}
+.note code{font-family:var(--mono);color:#a5cfff;font-size:11px}
+footer{margin-top:20px;color:var(--txt3);font-size:12px;line-height:1.7}
+footer b{color:var(--txt2)}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50}
+.mask.on{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:18px 20px;width:min(760px,92vw);max-height:86vh;overflow:auto}
+.modal h3{margin:0 0 4px;font-size:16px}
+.modal .code{font-family:var(--mono);color:var(--txt3);font-size:11.5px;margin-bottom:14px}
+.modal table{border:1px solid var(--line);border-radius:8px;font-size:12.5px}
+.modal td{border-bottom:1px solid var(--line)}
+.modal td:first-child{color:var(--txt2);width:150px}
+.modal .close{margin-top:14px}
+.grp{color:var(--txt3);font-size:11px;letter-spacing:1px;text-transform:uppercase;padding-left:11px}
+.section{margin:26px 0 10px;font-size:14px;color:var(--txt2);border-left:3px solid var(--acc);padding-left:10px}
+@media print{
+  body{background:#fff;color:#000}
+  .toolbar,.seg,.btn{display:none}
+  .tablebox{max-height:none;border:0}
+  table{font-size:8pt} thead th{background:#eee!important;color:#000}
+  tbody tr:hover,tbody tr.hl{background:#f4f4f4!important}
+  .sticky0,.sticky1{position:static} .note{max-width:200px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ESP32 全系列芯片<span> 对比表</span></h1>
+  <div class="sub">
+    型号在纵轴 · 参数在横轴 ｜ 共 <b id="total">0</b> 款，当前显示 <b id="shown">0</b> 款 ｜
+    点击<b>表头排序</b>，点击<b>行首序号展开详情</b> ｜
+    为 <b>SHIELD-X Pocket AI Live Translator V1</b> 选型而整理，标注 <span class="tag y">推荐</span> 的是双耳机音频场景候选
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="搜索型号 / 特性，如 S31、LE Audio、RISC-V、双核…">
+    <div class="seg" id="segView">
+      <div class="btn on" data-view="all">全部</div>
+      <div class="btn" data-view="wifi">Wi-Fi</div>
+      <div class="btn" data-view="btclassic">经典蓝牙</div>
+      <div class="btn" data-view="leaudio">LE Audio</div>
+      <div class="btn" data-view="nwifi">无 Wi-Fi</div>
+      <div class="btn" data-view="hnp">HNP/协处理器</div>
+    </div>
+    <div class="chips" id="colChips"></div>
+    <div class="btn" id="btnCsv">导出 CSV</div>
+    <div class="btn" id="btnPrint">打印 / 存 PDF</div>
+    <div class="btn" id="btnReset">重置</div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="tablebox">
+    <table id="tb">
+      <thead><tr id="hd"></tr></thead>
+      <tbody id="bd"></tbody>
+    </table>
+  </div>
+
+  <div class="section">关键结论（对应 SHIELD-X 双耳机需求）</div>
+  <div class="note" style="font-size:12.5px;max-width:none">
+    <b style="color:var(--txt)">① 只有 ESP32-S31 同时具备“经典蓝牙 A2DP/HFP + LE Audio CIS/BIS”</b>，是唯一有机会单芯片覆盖双耳机独立流的型号；
+    <b style="color:var(--txt)">② ESP32-S3 / C3 / C6 / C5 / H2 全都既没有经典蓝牙也没有 LE Audio</b>，做「LE 喇叭」这条路直接排除（S3 只有 BLE 5.0，物理层无 ISO 等时通道）；
+    <b style="color:var(--txt)">③ ESP32-H4 支持 LE Audio 但无 Wi-Fi、主频低</b>，适合当协处理器不适合当主控；
+    <b style="color:var(--txt)">④ ESP32-P4 算力最强但本身无无线</b>，必须外挂 C6/C5/H2；
+    <b style="color:var(--txt)">⑤ 初代 ESP32 / ESP32-S2 已属前代</b>，无 LE Audio，仅作兼容老项目参考。
+    表中「—」表示不适用或未集成，规格为公开资料整理，量产前请以乐鑫官方 datasheet 与最新 ESP-IDF target 支持列表为准。
+  </div>
+
+  <footer>
+    <b>数据来源</b>：乐鑫官方文档（ESP-IDF 版本与目标支持、ESP-BLE-AUDIO、ESP-ADF 蓝牙音频方案、各芯片 datasheet 摘要）与主流分销商在售信息整理；带 <span class="tag y">preview</span> 标记的表示 SDK 仍为预览状态，API 可能变更。<br>
+    <b>用法</b>：本文件为单个 HTML，双击即可离线打开，无需联网；「导出 CSV」可直接喂给 Excel / 飞书表格继续加工；「打印」已做黑白适配。<br>
+    <b>免责</b>：新品（ESP32-S31 / ESP32-H4 等）供货与 SDK 成熟度变化快，采购与架构决策前请向乐鑫 FAE 及代理商二次确认。
+  </footer>
+</div>
+
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+
+<script>
+/* ============ 数据：型号在纵轴 ============ */
+const COLS = [
+  {k:'model',  t:'芯片型号',        frozen:1, type:'str'},
+  {k:'yr',     t:'上市',           type:'str'},
+  {k:'core',   t:'CPU 架构',       type:'str'},
+  {k:'cores',  t:'核数',           type:'num'},
+  {k:'mhz',    t:'最高主频(MHz)',  type:'num', bar:1},
+  {k:'dsp',    t:'DSP/向量指令',   type:'str'},
+  {k:'wifi',   t:'Wi-Fi',          type:'str'},
+  {k:'bt',     t:'蓝牙版本',       type:'str'},
+  {k:'btc',    t:'经典蓝牙 BR/EDR',type:'tri'},
+  {k:'ble',    t:'BLE 5.x',        type:'tri'},
+  {k:'lea',    t:'LE Audio (CIS/BIS)',type:'tri'},
+  {k:'lc3',    t:'LC3 硬件加速',   type:'tri'},
+  {k:'asrc',   t:'硬件 ASRC',      type:'tri'},
+  {k:'i2s',    t:'I2S',            type:'num'},
+  {k:'sram',   t:'内部 SRAM(KB)',  type:'num', bar:1},
+  {k:'psram',  t:'PSRAM',          type:'str'},
+  {k:'flash',  t:'片内 Flash',     type:'str'},
+  {k:'io',     t:'GPIO',           type:'num'},
+  {k:'usb',    t:'USB',            type:'str'},
+  {k:'disp',   t:'显示/摄像头接口',type:'str'},
+  {k:'sec',    t:'安全特性',       type:'str'},
+  {k:'lpm',    t:'深睡电流',       type:'str'},
+  {k:'sdk',    t:'ESP-IDF 支持',   type:'str'},
+  {k:'fit',    t:'双耳机音频适配度',type:'str'},
+  {k:'note',   t:'要点 / 坑',      type:'note'},
+];
+
+const D = [
+{model:'ESP32-S31',series:'S31 系列（音频旗舰）',yr:'2026 新',core:'RISC-V 32位',cores:2,mhz:360,
+ dsp:'PIE 向量指令 + 硬件 ASRC',wifi:'Wi-Fi 6 (2.4G)',bt:'5.4 双模',btc:1,ble:1,lea:1,lc3:'mid',asrc:1,i2s:2,
+ sram:768,psram:'可选封装内 PSRAM',flash:'封装内可选（最高 32MB 级）',io:28,usb:'USB 2.0 OTG + HS Serial JTAG',
+ disp:'LCD/Camera 并行接口',sec:'Secure Boot / Flash Enc / 数字签名外设',lpm:'深睡 7µA',sdk:'v6.1+（类 S3）',
+ fit:'★★★★★ 唯一单芯片可行',star:1,
+ note:'<b>本项目首选</b>。BR/EDR + LE Audio(CIS/BIS) 双栈齐全，硬件 ASRC 让 SRC 占用降到 0.79%（S3 软件 SRC 为 2.35%）。坑：ESP-BLE-AUDIO 仍是 <code>preview</code>，双 CIS 实例化与反向 MIC 流无官方 demo，需自研或找乐鑫 FAE。'},
+
+{model:'ESP32-P4',series:'P4 系列（高性能无无线）',yr:'2024',core:'RISC-V 32位',cores:2,mhz:400,
+ dsp:'DSP + 指令缓存',wifi:'无（需外挂 C6/C5/H2）',bt:'无（随外挂芯片）',btc:0,ble:0,lea:0,lc3:0,asrc:0,i2s:2,
+ sram:768,psram:'封装内 PSRAM（最高 32MB）',flash:'外置 Flash',io:55,usb:'USB 2.0 OTG HS + Device',
+ disp:'MIPI-DSI + MIPI-CSI（ISP 支持）',sec:'Secure Boot / Flash Enc / 权限控制',lpm:'—',sdk:'v5.3+ 正式支持',
+ fit:'★★★ 做主控，不做射频',
+ note:'算力王：双核 400MHz + 32MB PSRAM，适合跑 UI/ISP/音频管线。<b>本身一颗无线都没有</b>，LE Audio 必须靠外挂 C6/H2/S31，所以「P4 + S31 双芯片」是量产架构之一。'},
+
+{model:'ESP32-H4',series:'H4 系列（LE Audio 协处理）',yr:'2026 新',core:'RISC-V 32位',cores:1,mhz:96,
+ dsp:'低功耗设计，无 DSP/向量',wifi:'无',bt:'5.4 LE only',btc:0,ble:1,lea:1,lc3:0,asrc:0,i2s:2,
+ sram:'—',psram:'不支持',flash:'封装内 Flash',io:'—',usb:'USB 串口/JTAG',
+ disp:'无并行 LCD/Camera',sec:'Secure Boot / Flash Enc',lpm:'亚毫安级（低功耗定位）',sdk:'v6.1+（experimental）',
+ fit:'★★★☆ 适合当音频协处理器',
+ note:'乐鑫官方在“S3 不支持 LE Audio”的回复里直接推荐它。但<b>无 Wi-Fi、96MHz 单核</b>，跑不了翻译主控；LC3 需软件实现且算力吃紧。定位：挂在 S3/P4 旁边专管 LE Audio 链路。'},
+
+{model:'ESP32-S3',series:'S3 系列（AI 语音主力）',yr:'2020',core:'Xtensa LX7',cores:2,mhz:240,
+ dsp:'向量指令（AI/音频加速）',wifi:'Wi-Fi 4 (2.4G)',bt:'5.0 (LE only)',btc:0,ble:1,lea:0,lc3:0,asrc:0,i2s:2,
+ sram:512,psram:'可选 8MB（S3R8）',flash:'外置，最高 16MB+',io:45,usb:'USB OTG + Serial JTAG',
+ disp:'LCD/Camera 并行接口',sec:'Secure Boot / Flash Enc / 签名 / HMAC',lpm:'深睡 7µA',sdk:'v4.4+ 长期稳定',
+ fit:'★★ 只能做 Wi-Fi 喇叭 / 主控',
+ note:'生态最成熟、示例最多（小智 AI 音箱即基于它）。<b>致命限制：BLE 5.0 无 ISO 等时通道，物理层做不了 LE Audio；也没有 BR/EDR 所以连 A2DP 都没有</b>。业内做法：外挂 nRF54L15 / H4 补射频（BlueKitchen 即如此）。'},
+
+{model:'ESP32-C6',series:'C6 系列（双频 Wi-Fi 6）',yr:'2023',core:'RISC-V 32位',cores:1,mhz:160,
+ dsp:'无（低功耗定位）',wifi:'Wi-Fi 6 (2.4G)',bt:'5.3 (LE only)',btc:0,ble:1,lea:0,lc3:0,asrc:0,i2s:1,
+ sram:512,psram:'不支持',flash:'封装内可选',io:30,usb:'USB Serial/JTAG',
+ disp:'仅 SPI/QSPI 屏',sec:'Secure Boot / Flash Enc',lpm:'深睡 7µA',sdk:'v5.1+ 正式支持',
+ fit:'★ Wi-Fi 6 协处理器',
+ note:'P4 开发板最常用的无线搭档（ESP32-P4-Nano 即板载 C6-Mini-1）。支持 Thread/Zigbee。<b>无 LE Audio</b>，只做链路/联网，不做音频射频主角。'},
+
+{model:'ESP32-C5',series:'C5 系列（双频 Wi-Fi 6）',yr:'2024',core:'RISC-V 32位',cores:1,mhz:240,
+ dsp:'无',wifi:'Wi-Fi 6 双频 2.4G+5G',bt:'5.3 (LE only)',btc:0,ble:1,lea:0,lc3:0,asrc:0,i2s:1,
+ sram:'—',psram:'不支持',flash:'封装内可选',io:'—',usb:'USB Serial/JTAG',
+ disp:'仅 SPI/QSPI 屏',sec:'Secure Boot / Flash Enc',lpm:'低功耗设计',sdk:'v5.5+',
+ fit:'★ 5G Wi-Fi 通道，非音频射频',
+ note:'C6 的双频升级版，多了 5GHz Wi-Fi，适合对 2.4G 拥挤环境敏感的场景。<b>同样无 LE Audio、无经典蓝牙</b>。'},
+
+{model:'ESP32-C3',series:'C3 系列（入门 RISC-V）',yr:'2021',core:'RISC-V 32位',cores:1,mhz:160,
+ dsp:'无',wifi:'Wi-Fi 4 (2.4G)',bt:'5.0 (LE only)',btc:0,ble:1,lea:0,lc3:0,asrc:0,i2s:1,
+ sram:400,psram:'不支持',flash:'封装内可选（如 C3FH4 4MB）',io:22,usb:'USB Serial/JTAG',
+ disp:'仅 SPI 屏',sec:'Secure Boot / Flash Enc',lpm:'深睡 5µA',sdk:'v4.4+ 长期支持',
+ fit:'★ 只够做灯泡/按键节点',
+ note:'成本极低的单核 RISC-V，替代 ESP8266 的主流选择。资源只够单路音频，<b>无 LE Audio</b>，做不了双耳机。'},
+
+{model:'ESP32-C2',series:'C2 系列（超低成本）',yr:'2022',core:'RISC-V 32位',cores:1,mhz:120,
+ dsp:'无',wifi:'Wi-Fi 4 (2.4G)',bt:'5.0 LE（部分料号无 BT）',btc:0,ble:1,lea:0,lc3:0,asrc:0,i2s:1,
+ sram:272,psram:'不支持',flash:'封装内 2/4MB',io:14,usb:'无（UART 烧录）',
+ disp:'无',sec:'Secure Boot / Flash Enc',lpm:'低功耗设计',sdk:'v5.0+',
+ fit:'☆ 不适合',
+ note:'最小最便宜的 ESP32（QFN32 封装），SRAM 仅 272KB。<b>音频能力很有限</b>，只适合灯控、传感、BLE Beacon。'},
+
+{model:'ESP32-H2',series:'H2 系列（Thread/Zigbee）',yr:'2023',core:'RISC-V 32位',cores:1,mhz:96,
+ dsp:'无',wifi:'无',bt:'5.2 (LE + 802.15.4)',btc:0,ble:1,lea:0,lc3:0,asrc:0,i2s:1,
+ sram:320,psram:'不支持',flash:'封装内可选',io:19,usb:'USB Serial/JTAG',
+ disp:'无',sec:'Secure Boot / Flash Enc',lpm:'低功耗设计',sdk:'v5.0+',
+ fit:'★ 可做裸 BLE 协处理，非 LE Audio',
+ note:'BLE + Thread/Zigbee 双协议，Matter 终端常用。<b>有 BLE 5.2 但不代表有 LE Audio</b>——LE Audio 需 BAP/TMAP 等上层 profile 支持，H2 官方未开放该栈。'},
+
+{model:'ESP32（原版）',series:'Classic 系列',yr:'2016',core:'Xtensa LX6',cores:2,mhz:240,
+ dsp:'无（有 Wi-Fi/BT 协处理器核）',wifi:'Wi-Fi 4 (2.4G)',bt:'4.2 双模',btc:1,ble:1,lea:0,lc3:0,asrc:0,i2s:2,
+ sram:520,psram:'外置 4/8MB（WROVER）',flash:'外置，常见 4MB',io:34,usb:'无（UART 烧录）',
+ disp:'LCD 并行接口',sec:'Secure Boot / Flash Enc',lpm:'深睡 ~10µA',sdk:'v5.x 仍支持（老 target）',
+ fit:'★★☆ 经典蓝牙可用，但过时',
+ note:'<b>唯一带 BR/EDR 的老将</b>，能做 A2DP Sink/Source，但 BT 4.2 无 LE Audio。Wi-Fi + BT 共存会抢天线影响吞吐。新设计不建议选用。'},
+
+{model:'ESP32-S2',series:'S2 系列（单核安全型）',yr:'2019',core:'Xtensa LX7',cores:1,mhz:240,
+ dsp:'无',wifi:'Wi-Fi 4 (2.4G)',bt:'无',btc:0,ble:0,lea:0,lc3:0,asrc:0,i2s:1,
+ sram:320,psram:'外置可选',flash:'外置',io:43,usb:'USB OTG（原生 USB）',
+ disp:'LCD/Camera 并行接口',sec:'Secure Boot / Flash Enc / 签名（安全特性全）',lpm:'深睡 ~20µA',sdk:'v4.2+ 支持',
+ fit:'☆ 无蓝牙，排除',
+ note:'S3 的前身，主打 USB OTG + 安全外设 + 更多 GPIO，<b>砍掉了蓝牙</b>。蓝牙项目直接跳过。'},
+
+{model:'ESP32-C61',series:'C61 系列（低成本 Wi-Fi 6）',yr:'2025',core:'RISC-V 32位',cores:1,mhz:120,
+ dsp:'无',wifi:'Wi-Fi 6 (2.4G)',bt:'5.4 LE',btc:0,ble:1,lea:0,lc3:0,asrc:0,i2s:1,
+ sram:'—',psram:'不支持',flash:'封装内可选',io:'—',usb:'USB Serial/JTAG',
+ disp:'仅 SPI 屏',sec:'Secure Boot / Flash Enc',lpm:'低功耗设计',sdk:'v5.4+ 新增 target',
+ fit:'☆ 联网节点用',
+ note:'C3/C2 的 Wi-Fi 6 换代，主打低成本 + 更低功耗。<b>无经典蓝牙、无 LE Audio</b>，与双耳机需求无关。'},
+];
+
+/* ============ 渲染 ============ */
+const FROZEN = COLS.filter(c=>c.frozen).length;
+const hd = document.getElementById('hd'), bd = document.getElementById('bd');
+let view='all', sortK='model', sortAsc=true, query='', hidden=new Set();
+
+COLS.forEach((c,i)=>{
+  const th=document.createElement('th');
+  th.dataset.k=c.k;
+  if(i<FROZEN) th.className='sticky0';
+  th.innerHTML=c.t+'<span class="ar">↕</span>';
+  th.title='点击按「'+c.t+'」排序';
+  th.onclick=()=>{ if(sortK===c.k) sortAsc=!sortAsc; else {sortK=c.k;sortAsc=true;} render(); };
+  hd.appendChild(th);
+});
+
+function tri(v){
+  if(v===1) return '<span class="yes">● 支持</span>';
+  if(v==='mid') return '<span class="mid">◐ 需外挂/软件</span>';
+  return '<span class="no">— 无</span>';
+}
+function barCell(v,max){
+  const w=Math.max(6,Math.round(v/max*100));
+  return '<div class="bar"><i style="width:'+w+'%"></i><span>'+v.toLocaleString()+'</span></div>';
+}
+function fitCell(s){
+  const n=(s.match(/★/g)||[]).length;
+  const cls = n>=5?'g':(n>=3?'y':'r');
+  return '<span class="tag '+cls+'">'+s+'</span>';
+}
+function matches(d){
+  if(view==='wifi'   && d.wifi.startsWith('无')) return false;
+  if(view==='nwifi'  && !d.wifi.startsWith('无')) return false;
+  if(view==='btclassic' && !d.btc) return false;
+  if(view==='leaudio'&& !d.lea) return false;
+  if(view==='hnp'    && !(d.yr.includes('协处理')||d.fit.includes('协处理')||d.model.includes('H2')||d.model.includes('H4'))) return false;
+  if(query){
+    const hay=(d.model+d.series+d.core+d.wifi+d.bt+d.note+d.fit+d.sdk+d.yr).toLowerCase();
+    if(!hay.includes(query)) return false;
+  }
+  return true;
+}
+let rows=[];
+function render(){
+  rows = D.filter(matches);
+  const t=COLS.find(c=>c.k===sortK), numeric = t && t.type==='num';
+  rows.sort((a,b)=>{
+    let x=a[sortK], y=b[sortK];
+    if(numeric){ x=+x||0; y=+y||0; return sortAsc?x-y:y-x; }
+    return sortAsc ? String(x).localeCompare(String(y),'zh') : String(y).localeCompare(String(x),'zh');
+  });
+  const maxMhz=Math.max(...D.map(d=>d.mhz)), maxSram=Math.max(...D.map(d=>+d.sram||0));
+
+  bd.innerHTML='';
+  rows.forEach((d,ri)=>{
+    const tr=document.createElement('tr');
+    if(d.star) tr.className='hl';
+    COLS.forEach((c,ci)=>{
+      if(hidden.has(c.k)) return;
+      const td=document.createElement('td');
+      if(ci<FROZEN) td.className='sticky0';
+      else if(ci===FROZEN) td.className='sticky1';
+      const v=d[c.k];
+      if(c.k==='model'){
+        td.innerHTML='<div class="model">'+d.model+'</div><div class="series">'+d.series+'</div>';
+        td.style.cursor='pointer'; td.title='点击查看完整参数'; td.onclick=()=>modal(d);
+      } else if(c.type==='tri') td.innerHTML=tri(v);
+      else if(c.type==='num' && c.bar) td.innerHTML = c.k==='mhz'?barCell(v,maxMhz):barCell(+v||0,maxSram);
+      else if(c.type==='num') td.className='num', td.textContent = v||'—';
+      else if(c.k==='fit') td.innerHTML=fitCell(v);
+      else if(c.k==='note') td.className='note', td.innerHTML=v;
+      else if(c.k==='yr') td.className='yr', td.textContent=v;
+      else td.textContent = v||'—';
+      tr.appendChild(td);
+    });
+    bd.appendChild(tr);
+  });
+
+  document.getElementById('total').textContent=D.length;
+  document.getElementById('shown').textContent=rows.length;
+  hd.querySelectorAll('th').forEach(th=>{
+    th.classList.toggle('sorted', th.dataset.k===sortK);
+    th.querySelector('.ar').textContent = th.dataset.k===sortK ? (sortAsc?'▲':'▼') : '↕';
+  });
+  const na=D.filter(d=>d.wifi.startsWith('无')).length;
+  document.getElementById('stats').innerHTML =
+    '当前视图：<b>'+rows.length+'</b> / '+D.length+' 款　|　排序：'+t.t+'（'+(sortAsc?'升序':'降序')+'）　|　'+
+    '支持经典蓝牙 <b>'+D.filter(d=>d.btc).length+'</b> 款　|　支持 LE Audio <b>'+D.filter(d=>d.lea).length+
+    '</b> 款　|　无 Wi-Fi <b>'+na+'</b> 款';
+}
+
+/* 列显隐 */
+const chips=document.getElementById('colChips');
+COLS.forEach(c=>{
+  const el=document.createElement('div');
+  el.className='btn on'; el.textContent=c.t; el.dataset.k=c.k;
+  el.onclick=()=>{ hidden.has(c.k)?hidden.delete(c.k):hidden.add(c.k);
+    el.classList.toggle('on'); el.style.opacity = hidden.has(c.k)?'.4':'1'; render(); };
+  chips.appendChild(el);
+});
+
+/* 搜索 + 视图 */
+document.getElementById('q').oninput=e=>{query=e.target.value.trim().toLowerCase();render();};
+document.querySelectorAll('#segView .btn').forEach(b=>{
+  b.onclick=()=>{ document.querySelectorAll('#segView .btn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); view=b.dataset.view; render(); };
+});
+document.getElementById('btnReset').onclick=()=>{
+  view='all';query='';sortK='model';sortAsc=true;hidden.clear();
+  document.getElementById('q').value='';
+  document.querySelectorAll('#segView .btn').forEach((x,i)=>x.classList.toggle('on',i===0));
+  document.querySelectorAll('#colChips .btn').forEach(x=>{x.classList.add('on');x.style.opacity='1';});
+  render();
+};
+document.getElementById('btnPrint').onclick=()=>window.print();
+
+/* 详情弹窗 */
+function modal(d){
+  const rows=[
+    ['系列',d.series],['上市时间',d.yr],['CPU 架构',d.core],['核数',d.cores+' 核'],['最高主频',d.mhz+' MHz'],
+    ['DSP / 向量',d.dsp],['Wi-Fi',d.wifi],['蓝牙',d.bt],['经典蓝牙 BR/EDR',tri(d.btc)],['BLE',tri(d.ble)],
+    ['LE Audio',tri(d.lea)],['LC3 硬件加速',tri(d.lc3)],['硬件 ASRC',tri(d.asrc)],['I2S 通道',d.i2s+' 路'],
+    ['内部 SRAM',(d.sram||'—')+' KB'],['PSRAM',d.psram],['片内 Flash',d.flash],['GPIO',d.io+' 个'],
+    ['USB',d.usb],['显示/摄像头',d.disp],['安全',d.sec],['低功耗',d.lpm],['ESP-IDF',d.sdk],
+    ['双耳机适配度',fitCell(d.fit)],['要点',d.note]
+  ].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
+  document.getElementById('modal').innerHTML =
+    '<h3>'+d.model+'</h3><div class="code">'+d.series+' · '+d.yr+'</div>'+
+    '<table>'+rows+'</table><div class="close"><div class="btn" onclick="document.getElementById(\'mask\').classList.remove(\'on\')">关闭</div></div>';
+  document.getElementById('mask').classList.add('on');
+}
+document.getElementById('mask').onclick=e=>{ if(e.target.id==='mask') e.target.classList.remove('on'); };
+
+/* CSV */
+document.getElementById('btnCsv').onclick=()=>{
+  const head=COLS.map(c=>c.t);
+  const lines=[head.join(',')];
+  rows.forEach(d=>{
+    lines.push(COLS.map(c=>{
+      let v=d[c.k];
+      if(c.type==='tri') v = v===1?'支持':(v==='mid'?'需外挂/软件':'无');
+      if(c.k==='note') v=v.replace(/<[^>]+>/g,'');
+      return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+    }).join(','));
+  });
+  const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='ESP32全系列芯片对比表.csv'; a.click();
+};
+
+render();
+</script>
+</body>
+</html>
