@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>代码文库 · 本地与 GitHub 同步</title>
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#202b3c;--muted:#7b8798;--line:#e5e9f0;--nav:#172536;--nav2:#24384e;--blue:#2878e8;--green:#16866a;--red:#d64d4d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;height:100vh;overflow:hidden}
+button,input,textarea,select{font:inherit}button{border:0;border-radius:8px;padding:9px 13px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+.app{height:100vh;display:flex}.sidebar{width:285px;background:var(--nav);color:#e8eef6;display:flex;flex-direction:column;flex-shrink:0}
+.brand{padding:22px 20px 16px;font-size:20px;font-weight:700}.brand small{display:block;font-size:11px;color:#91a2b7;font-weight:400;margin-top:4px}
+.local-status{margin:0 14px 14px;padding:10px 12px;background:#20364b;border-radius:9px;color:#b8c9dc;font-size:12px}.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#35c28d;margin-right:7px}
+.searchbox{padding:0 14px 14px}.searchbox input{width:100%;background:#263b51;color:#fff;border:1px solid #3b5066;border-radius:8px;padding:10px 11px;outline:none}.searchbox input::placeholder{color:#9aabba}
+.sidehead{padding:8px 18px;color:#8fa2b8;font-size:11px;letter-spacing:.08em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.iconbtn{background:transparent;color:#c8d5e3;padding:3px 7px;font-size:18px}.iconbtn:hover{background:#30465d}
+.catlist{padding:0 10px 8px}.cat{padding:9px 10px;border-radius:7px;display:flex;justify-content:space-between;cursor:pointer;color:#d5dfeb;margin:2px 0}.cat:hover,.cat.active{background:#30475f;color:white}.count{font-size:11px;color:#91a5ba}
+.sniplist{overflow:auto;padding:0 10px 12px;flex:1}.snip{padding:10px;border-radius:7px;cursor:pointer;margin:2px 0;color:#d5dfeb}.snip:hover,.snip.active{background:#30475f}.snip-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.snip-meta{font-size:11px;color:#91a5ba;margin-top:3px}
+.sidebottom{padding:12px;border-top:1px solid #304256;display:flex;gap:8px}.sidebottom button{flex:1;background:#294159;color:#e5edf6}
+.main{min-width:0;flex:1;display:flex;flex-direction:column}.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 23px;gap:12px}.top-title{font-weight:650;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.primary{background:var(--blue);color:white}.soft{background:#edf2f8;color:#34445a}.green{background:var(--green);color:#fff}.danger{background:#fff0f0;color:var(--red)}.content{padding:23px;overflow:auto;flex:1}.welcome{height:100%;min-height:300px;display:grid;place-items:center;text-align:center;color:var(--muted)}.welcome h2{color:#34445a;margin:8px 0}.welcome .emoji{font-size:52px}
+.editor{max-width:1250px;margin:0 auto}.rowfields{display:grid;grid-template-columns:2fr 1fr 1fr;gap:13px}.field{margin-bottom:14px}.field label{display:block;font-weight:600;font-size:12px;margin-bottom:6px;color:#536176}.field input,.field select,.field textarea{width:100%;border:1px solid #dce2eb;border-radius:8px;background:white;padding:10px 11px;outline:none;color:#253247}.field input:focus,.field select:focus,.field textarea:focus{border-color:#7aaaf1;box-shadow:0 0 0 3px #2878e817}
+.codehead{display:flex;justify-content:space-between;align-items:center;margin:5px 0 8px}.codehead label{font-weight:650}.codearea{width:100%;height:calc(100vh - 300px);min-height:280px;resize:vertical;background:#142233!important;color:#dce8f7!important;border:1px solid #24384e!important;border-radius:10px!important;padding:16px!important;font:13px/1.65 Consolas,Monaco,monospace!important;tab-size:4}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px;margin-top:12px}
+.emptyhint{padding:30px;text-align:center;color:var(--muted)}
+.modalback{position:fixed;inset:0;background:#101a2b88;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modalback.show{display:flex}.modal{background:#fff;width:min(560px,100%);max-height:90vh;overflow:auto;border-radius:14px;padding:22px;box-shadow:0 20px 70px #0003}.modal h2{margin:0 0 6px;font-size:19px}.modal p{color:var(--muted);font-size:12px;margin:0 0 18px}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.notice{background:#f1f6ff;border:1px solid #dce9ff;border-radius:8px;padding:10px 12px;color:#53647b;font-size:12px;margin:12px 0}
+.toast{position:fixed;right:22px;bottom:20px;background:#172536;color:#fff;padding:11px 16px;border-radius:9px;box-shadow:0 8px 30px #0002;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:10}.toast.show{opacity:1;transform:none}
+@media(max-width:850px){.sidebar{width:230px}.rowfields{grid-template-columns:1fr 1fr}.rowfields .field:first-child{grid-column:1/-1}}
+@media(max-width:620px){body{overflow:auto}.app{min-height:100vh;height:auto}.sidebar{width:190px;min-height:100vh}.topbar{height:auto;min-height:64px;padding:10px;align-items:flex-start;flex-direction:column}.content{padding:12px}.rowfields{grid-template-columns:1fr}.rowfields .field:first-child{grid-column:auto}.codearea{height:55vh}.actions button{padding:7px 9px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">⌘ 代码文库<small>LOCAL LIBRARY · GITHUB SYNC</small></div>
+  <div class="local-status" id="localStatus"><span class="status-dot"></span>正在检查本地存储…</div>
+  <div class="searchbox"><input id="search" placeholder="搜索标题、代码内容…" autocomplete="off"></div>
+  <div class="sidehead">分类 <button class="iconbtn" title="新增分类" onclick="addCategory()">＋</button></div>
+  <div class="catlist" id="catList"></div>
+  <div class="sidehead">代码条目 <span id="totalCount"></span></div>
+  <div class="sniplist" id="snipList"></div>
+  <div class="sidebottom"><button onclick="newSnippet()">＋ 新建代码</button><button onclick="openSettings()">同步设置</button></div>
+</aside>
+<main class="main">
+  <header class="topbar">
+    <div class="top-title" id="pageTitle">选择代码或新建条目</div>
+    <div class="actions">
+      <button class="soft" onclick="copyCode()">复制代码</button>
+      <button class="soft" onclick="exportJSON()">导出备份</button>
+      <button class="soft" onclick="importJSON()">导入备份</button>
+      <button class="soft" onclick="pullGitHub()">从 GitHub 拉取</button>
+      <button class="green" onclick="pushGitHub()">上传 GitHub</button>
+      <button class="primary" onclick="saveSnippet()">保存</button>
+    </div>
+  </header>
+  <section class="content" id="content">
+    <div class="welcome"><div><div class="emoji">🗂️</div><h2>你的个人代码文库</h2><p>创建分类、保存代码，并同步到 GitHub。</p><button class="primary" onclick="newSnippet()">＋ 新建第一份代码</button></div></div>
+  </section>
+</main>
+</div>
+
+<div class="modalback" id="settingsModal">
+ <div class="modal">
+  <h2>本地存储与 GitHub 同步</h2>
+  <p>本地文件夹用于保存一份可见的 JSON 数据文件；GitHub 用于跨设备同步。</p>
+  <div class="field"><label>本地数据目录</label><input id="folderName" readonly placeholder="尚未选择文件夹"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="soft" onclick="chooseFolder()">选择本地文件夹</button><button class="soft" onclick="saveLocalFile()">立即保存到文件夹</button></div>
+  <div class="notice">需要使用支持 File System Access API 的 Chrome 或 Edge。首次选择文件夹后，浏览器会请求访问权限。浏览器本地数据库也会保留一份副本。</div>
+  <hr style="border:0;border-top:1px solid #e8ecf2;margin:18px 0">
+  <div class="field"><label>GitHub 用户名 / 组织</label><input id="ghOwner" placeholder="例如：your-name"></div>
+  <div class="field"><label>仓库名称</label><input id="ghRepo" placeholder="例如：my-code-library"></div>
+  <div class="field"><label>分支</label><input id="ghBranch" value="main"></div>
+  <div class="field"><label>数据文件路径</label><input id="ghPath" value="data/code-library.json"></div>
+  <div class="field"><label>GitHub Personal Access Token</label><input id="ghToken" type="password" placeholder="粘贴具有该仓库 Contents 读写权限的 Token"></div>
+  <div class="notice">Token 仅保存在当前页面内存中，不写入 HTML 或本地数据文件。刷新页面后需要重新输入。建议创建仅授权此仓库 Contents 读写权限的 Fine-grained token。</div>
+  <div class="modalfoot"><button class="soft" onclick="closeSettings()">关闭</button><button class="primary" onclick="saveSettings()">保存设置</button></div>
+ </div>
+</div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<div class="toast" id="toast"></div>
+
+<script>
+const DB_NAME='CodeLibraryDB', DB_VERSION=1, STORE='state';
+let db, data={categories:['未分类','Arduino','ESP32','Raspberry Pi','Python','Linux','其他'],snippets:[]};
+let currentId=null, currentCategory='全部', dirHandle=null, ghToken='';
+let settings={owner:'',repo:'',branch:'main',path:'data/code-library.json'};
+let ghSha=null, saveTimer=null;
+
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,DB_VERSION);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function dbGet(key){return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function dbPut(key,value){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(value,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+async function init(){
+ try{
+  db=await openDB();
+  const saved=await dbGet('library');if(saved&&Array.isArray(saved.categories)&&Array.isArray(saved.snippets))data=saved;
+  const h=await dbGet('directoryHandle');if(h){dirHandle=h;updateFolderStatus();}
+  const st=await dbGet('settings');if(st)settings={...settings,...st};
+  renderAll();showWelcome();updateLocalStatus();
+ }catch(e){toast('初始化失败：'+e.message)}
+}
+function updateLocalStatus(){
+ const el=document.getElementById('localStatus');
+ el.innerHTML=dirHandle?'<span class="status-dot"></span>本地文件夹已连接':'<span class="status-dot" style="background:#e7ad4a"></span>浏览器本地保存 · 未选文件夹';
+}
+async function persist(){
+ await dbPut('library',data);
+ if(dirHandle){try{await writeFolderFile(false)}catch(e){toast('浏览器已保存；文件夹写入失败，请重新授权')}}
+}
+async function chooseFolder(){
+ if(!window.showDirectoryPicker){toast('请使用最新版 Chrome 或 Edge 选择本地文件夹');return}
+ try{
+  dirHandle=await window.showDirectoryPicker({mode:'readwrite'});
+  await dbPut('directoryHandle',dirHandle);updateFolderStatus();await writeFolderFile(true);updateLocalStatus();toast('本地数据目录已连接');
+ }catch(e){if(e.name!=='AbortError')toast('选择目录失败：'+e.message)}
+}
+function updateFolderStatus(){document.getElementById('folderName').value=dirHandle?dirHandle.name:'尚未选择文件夹';updateLocalStatus()}
+async function ensureFolderPermission(){
+ if(!dirHandle)return false;
+ let p=await dirHandle.queryPermission({mode:'readwrite'});
+ if(p!=='granted')p=await dirHandle.requestPermission({mode:'readwrite'});
+ return p==='granted';
+}
+async function writeFolderFile(showMsg=true){
+ if(!dirHandle){if(showMsg)toast('请先选择本地数据目录');return}
+ if(!await ensureFolderPermission()){if(showMsg)toast('没有获得文件夹写入权限');return}
+ const fh=await dirHandle.getFileHandle('code-library.json',{create:true});
+ const w=await fh.createWritable();await w.write(JSON.stringify(data,null,2));await w.close();
+ if(showMsg)toast('已保存到本地文件夹：code-library.json');
+}
+async function saveLocalFile(){await writeFolderFile(true)}
+function renderAll(){renderCategories();renderList()}
+function renderCategories(){
+ const el=document.getElementById('catList');
+ const all=[{name:'全部',value:'全部'},...data.categories.map(c=>({name:c,value:c}))];
+ el.innerHTML=all.map(x=>{const n=x.value==='全部'?data.snippets.length:data.snippets.filter(s=>s.category===x.value).length;
+ return `<div class="cat ${currentCategory===x.value?'active':''}" onclick="selectCategory('${esc(x.value)}')"><span>${x.value==='全部'?'▦':'▸'} ${esc(x.name)}</span><span class="count">${n}</span></div>`}).join('');
+ document.getElementById('totalCount').textContent=data.snippets.length;
+}
+function renderList(){
+ const q=document.getElementById('search').value.trim().toLowerCase();
+ const list=data.snippets.filter(s=>(currentCategory==='全部'||s.category===currentCategory)&&(!q||s.title.toLowerCase().includes(q)||s.code.toLowerCase().includes(q)));
+ document.getElementById('snipList').innerHTML=list.map(s=>`<div class="snip ${s.id===currentId?'active':''}" onclick="openSnippet('${s.id}')"><div class="snip-title">${esc(s.title)}</div><div class="snip-meta">${esc(s.category||'未分类')} · ${esc(s.language||'text')}</div></div>`).join('')||'<div class="emptyhint">没有匹配的代码</div>';
+}
+function selectCategory(c){currentCategory=c;currentId=null;renderAll();showWelcome()}
+function showWelcome(){document.getElementById('pageTitle').textContent='选择代码或新建条目';document.getElementById('content').innerHTML='<div class="welcome"><div><div class="emoji">🗂️</div><h2>你的个人代码文库</h2><p>创建分类、保存代码，并同步到 GitHub。</p><button class="primary" onclick="newSnippet()">＋ 新建代码</button></div></div>'}
+function editorHTML(s={}){
+ const cats=[...new Set([...data.categories,s.category||'未分类'])];
+ return `<div class="editor">
+ <div class="rowfields">
+  <div class="field"><label>代码标题</label><input id="editTitle" placeholder="例如：ESP32-S3 摄像头拍照程序" value="${esc(s.title||'')}"></div>
+  <div class="field"><label>分类</label><select id="editCategory">${cats.map(c=>`<option ${c===(s.category||'未分类')?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+  <div class="field"><label>语言 / 文件类型</label><input id="editLanguage" placeholder="例如：Arduino / Python / HTML" value="${esc(s.language||'')}"></div>
+ </div>
+ <div class="field"><label>备注（可选）</label><input id="editNote" placeholder="用途、硬件型号、版本说明…" value="${esc(s.note||'')}"></div>
+ <div class="codehead"><label>代码内容</label><span style="color:#8491a3;font-size:12px" id="codeSize"></span></div>
+ <textarea class="codearea" id="editCode" spellcheck="false" placeholder="在这里粘贴或编写代码…">${esc(s.code||'')}</textarea>
+ <div class="foot"><span>${s.created?'创建：'+new Date(s.created).toLocaleString()+' · 更新：'+new Date(s.updated).toLocaleString():'新建代码'}</span><span><button class="soft" onclick="copyCode()">复制</button> <button class="danger" onclick="deleteSnippet()" ${s.id?'':'disabled'}>删除</button></span></div>
+ </div>`;
+}
+function newSnippet(){currentId=null;document.getElementById('pageTitle').textContent='新建代码';document.getElementById('content').innerHTML=editorHTML({category:currentCategory==='全部'?'未分类':currentCategory});renderList();updateCodeSize()}
+function openSnippet(id){const s=data.snippets.find(x=>x.id===id);if(!s)return;currentId=id;document.getElementById('pageTitle').textContent=s.title;document.getElementById('content').innerHTML=editorHTML(s);renderList();updateCodeSize()}
+function updateCodeSize(){const el=document.getElementById('editCode'),out=document.getElementById('codeSize');if(el&&out){const f=()=>out.textContent=(new Blob([el.value]).size/1024).toFixed(1)+' KB';f();el.addEventListener('input',f)}}
+async function saveSnippet(){
+ const title=document.getElementById('editTitle')?.value.trim(),category=document.getElementById('editCategory')?.value,language=document.getElementById('editLanguage')?.value.trim()||'text',note=document.getElementById('editNote')?.value.trim()||'',code=document.getElementById('editCode')?.value;
+ if(!title){toast('请填写代码标题');return}if(!code?.trim()){toast('请填写代码内容');return}
+ const now=Date.now();
+ if(currentId){const s=data.snippets.find(x=>x.id===currentId);Object.assign(s,{title,category,language,note,code,updated:now})}
+ else{currentId=uid();data.snippets.push({id:currentId,title,category,language,note,code,created:now,updated:now})}
+ if(!data.categories.includes(category))data.categories.push(category);
+ await persist();currentCategory='全部';renderAll();openSnippet(currentId);toast('已保存到浏览器本地数据库');
+}
+async function deleteSnippet(){if(!currentId||!confirm('确定删除这份代码？'))return;data.snippets=data.snippets.filter(s=>s.id!==currentId);currentId=null;await persist();renderAll();showWelcome();toast('已删除')}
+async function addCategory(){const c=prompt('请输入分类名称');if(!c?.trim())return;if(data.categories.includes(c.trim())){toast('分类已存在');return}data.categories.push(c.trim());await persist();currentCategory=c.trim();renderAll();showWelcome()}
+async function copyCode(){const el=document.getElementById('editCode');if(!el){toast('请先打开一份代码');return}try{await navigator.clipboard.writeText(el.value)}catch(e){el.select();document.execCommand('copy')}toast('代码已复制')}
+function exportJSON(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='code-library-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importJSON(){document.getElementById('importFile').click()}
+document.getElementById('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.categories)||!Array.isArray(x.snippets))throw Error('JSON 格式不正确');if(!confirm('导入将覆盖当前文库，是否继续？'))return;data=x;currentId=null;currentCategory='全部';await persist();renderAll();showWelcome();toast('导入成功')}catch(err){toast('导入失败：'+err.message)}e.target.value=''});
+
+function openSettings(){
+ document.getElementById('folderName').value=dirHandle?dirHandle.name:'尚未选择文件夹';
+ document.getElementById('ghOwner').value=settings.owner;document.getElementById('ghRepo').value=settings.repo;document.getElementById('ghBranch').value=settings.branch;document.getElementById('ghPath').value=settings.path;document.getElementById('ghToken').value=ghToken;
+ document.getElementById('settingsModal').classList.add('show');
+}
+function closeSettings(){document.getElementById('settingsModal').classList.remove('show')}
+async function saveSettings(){
+ settings={owner:document.getElementById('ghOwner').value.trim(),repo:document.getElementById('ghRepo').value.trim(),branch:document.getElementById('ghBranch').value.trim()||'main',path:document.getElementById('ghPath').value.trim()||'data/code-library.json'};
+ ghToken=document.getElementById('ghToken').value.trim();await dbPut('settings',settings);closeSettings();toast('同步设置已保存（Token 仅保留在当前页面）');
+}
+function ghReady(){if(!settings.owner||!settings.repo||!ghToken){openSettings();toast('请填写 GitHub 仓库信息和 Token');return false}return true}
+function ghUrl(){return `https://api.github.com/repos/${encodeURIComponent(settings.owner)}/${encodeURIComponent(settings.repo)}/contents/${settings.path.split('/').map(encodeURIComponent).join('/')}`}
+async function ghRequest(method,body){
+ const headers={'Accept':'application/vnd.github+json','Authorization':'Bearer '+ghToken,'X-GitHub-Api-Version':'2022-11-28'};
+ const r=await fetch(ghUrl()+(method==='GET'?'?ref='+encodeURIComponent(settings.branch):''),{method,headers,...(body?{body:JSON.stringify(body)}:{})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error(j.message||`GitHub 请求失败：${r.status}`);
+ return j;
+}
+async function pushGitHub(){
+ if(!ghReady())return;
+ try{
+  toast('正在读取 GitHub 文件…');
+  let sha=null;
+  try{const old=await ghRequest('GET');sha=old.sha}catch(e){if(!String(e.message).includes('Not Found'))throw e}
+  const content=btoa(unescape(encodeURIComponent(JSON.stringify(data,null,2))));
+  const body={message:'Sync code library from web app',content,branch:settings.branch};if(sha)body.sha=sha;
+  await ghRequest('PUT',body);toast('已上传到 GitHub');
+ }catch(e){toast('GitHub 上传失败：'+e.message)}
+}
+async function pullGitHub(){
+ if(!ghReady())return;
+ try{
+  const j=await ghRequest('GET');const text=decodeURIComponent(escape(atob(j.content.replace(/\n/g,''))));const x=JSON.parse(text);
+  if(!Array.isArray(x.categories)||!Array.isArray(x.snippets))throw Error('远端 JSON 格式不正确');
+  if(!confirm(`将从 GitHub 下载 ${x.snippets.length} 条代码并覆盖本地文库，继续吗？`))return;
+  data=x;ghSha=j.sha;currentId=null;currentCategory='全部';await persist();renderAll();showWelcome();toast('已从 GitHub 同步到本地');
+ }catch(e){toast('GitHub 同步失败：'+e.message)}
+}
+document.getElementById('search').addEventListener('input',renderList);
+init();
+</script>
+</body>
+</html>
