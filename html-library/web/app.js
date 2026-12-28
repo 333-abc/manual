@@ -6,9 +6,49 @@ const manage = document.documentElement.dataset.mode === 'admin';
 const search = byId('search');
 const preview = byId('preview');
 // PixelDesk remains sandboxed; only its explicit, user-initiated clipboard
-// writes are delegated to the secure top-level page. Never read clipboard data.
+// writes and explicit paste actions are delegated to the secure top-level page.
 const pixelDeskId = '93f89f6c-660b-4a34-8251-a6b270da4654';
 function pixelDeskOpen() { return staticMode && activeDoc?.id === pixelDeskId && preview.dataset.document === pixelDeskId && !byId('reader').hidden; }
+let pixelDeskReady = false;
+let pendingImages = [];
+function pixelDeskRoute() { return staticMode && location.hash.toLowerCase() === '#doc=' + pixelDeskId; }
+function relayPixelDeskImage(image) {
+  if (!pixelDeskRoute() || !(image instanceof Blob) || !image.type.startsWith('image/') || image.size > 300 * 1024 * 1024) return;
+  if (pixelDeskOpen() && pixelDeskReady) preview.contentWindow.postMessage({type:'pixeldesk:paste-image',image}, '*');
+  else pendingImages = [...pendingImages.slice(-3),image];
+}
+// A paste event is already a user-authorized clipboard operation; no browser
+// clipboard-read permission is necessary for Ctrl+V on the library shell.
+document.addEventListener('paste', event => {
+  if (!pixelDeskRoute() || dialog.open) return;
+  const data = event.clipboardData;
+  const image = [...(data?.items || [])].find(i => i.kind === 'file' && i.type.startsWith('image/'))?.getAsFile() || [...(data?.files || [])].find(f => f.type.startsWith('image/'));
+  if (!image) return;
+  event.preventDefault();relayPixelDeskImage(image);
+}, true);
+window.addEventListener('message', async event => {
+  if (event.source !== preview.contentWindow || event.origin !== 'null' || !pixelDeskOpen() || !pixelDeskRoute()) return;
+  if (event.data?.type === 'pixeldesk:ready') {
+    pixelDeskReady = true;
+    const queued = pendingImages;pendingImages=[];for(const image of queued)relayPixelDeskImage(image);
+    if (document.activeElement === document.body || document.activeElement === preview) {
+      preview.focus({preventScroll:true});preview.contentWindow.postMessage({type:'pixeldesk:focus'}, '*');
+    }
+    return;
+  }
+  if (event.data?.type !== 'pixeldesk:paste-read' || !event.ports[0]) return;
+  const port = event.ports[0];
+  try {
+    // Only the user's explicit click on Paste initiates a privileged read.
+    if (!navigator.userActivation?.isActive || !navigator.clipboard?.read) throw Error('请使用 Ctrl+V 粘贴图片');
+    const items = await navigator.clipboard.read();let image;
+    for (const item of items) { const type = item.types.find(t=>t.startsWith('image/'));if(type){image=await item.getType(type);break} }
+    if (!image || image.size > 300 * 1024 * 1024) throw Error('剪贴板没有可用图片');
+    if (!pixelDeskOpen() || !pixelDeskRoute()) throw Error('编辑器已关闭');
+    port.postMessage({image});
+  } catch (error) { port.postMessage({error:error.message}); }
+  finally { port.close(); }
+});
 window.addEventListener('message', async event => {
   const message = event.data;
   if (event.source !== preview.contentWindow || !pixelDeskOpen() || event.origin !== 'null' || message?.type !== 'pixeldesk:clipboard' || !event.ports[0]) return;
@@ -220,6 +260,7 @@ async function refresh() {
 async function showRoute() {
   readRequest?.abort();
   const id = location.hash.match(/^#doc=([a-f\d-]{36})$/i)?.[1];
+  if (id !== pixelDeskId) { pixelDeskReady = false; pendingImages = []; }
   if (!id || (!staticMode && !keyPattern.test(key))) {
     exitFocus();
     activeDoc = null;
@@ -239,7 +280,7 @@ async function showRoute() {
     byId('reader-meta').textContent = `${activeDoc.category} · ${activeDoc.fileName}`;
     byId('edit').hidden = !manage;
     preview.setAttribute('sandbox', staticMode && id === pixelDeskId ? 'allow-scripts allow-downloads' : 'allow-scripts');
-    if (preview.dataset.document !== id || !preview.hasAttribute('src')) preview.src = data.preview;
+    if (preview.dataset.document !== id || !preview.hasAttribute('src')) { pixelDeskReady = false; preview.src = staticMode && id === pixelDeskId ? data.preview + '?v=20261228-paint3' : data.preview; }
     preview.dataset.document = id;
     byId('library').hidden = true;
     byId('reader').hidden = false;
