@@ -5,6 +5,46 @@ const staticMode = document.documentElement.dataset.mode === 'static';
 const manage = document.documentElement.dataset.mode === 'admin';
 const search = byId('search');
 const preview = byId('preview');
+// PixelDesk remains sandboxed; only its explicit, user-initiated clipboard
+// writes are delegated to the secure top-level page. Never read clipboard data.
+const pixelDeskId = '93f89f6c-660b-4a34-8251-a6b270da4654';
+function pixelDeskOpen() { return staticMode && activeDoc?.id === pixelDeskId && preview.dataset.document === pixelDeskId && !byId('reader').hidden; }
+window.addEventListener('message', async event => {
+  const message = event.data;
+  if (event.source !== preview.contentWindow || !pixelDeskOpen() || event.origin !== 'null' || message?.type !== 'pixeldesk:clipboard' || !event.ports[0]) return;
+  const port = event.ports[0];
+  const kind = message.kind;
+  let timer;
+  try {
+    if (!['image/png', 'text/plain'].includes(kind) || !navigator.userActivation?.isActive || !navigator.clipboard) throw new Error('请在当前工具中主动点击复制');
+    const dataPromise = new Promise((resolve, reject) => {
+      timer = setTimeout(() => reject(new Error('复制数据超时')), 6500);
+      port.onmessage = e => {
+        const data = e.data?.data;
+        if (kind === 'image/png' && data instanceof Blob && data.type === 'image/png' && data.size > 0 && data.size <= 300 * 1024 * 1024) resolve(data);
+        else if (kind === 'text/plain' && typeof data === 'string' && data.length <= 1000000) resolve(data);
+        else reject(new Error('剪贴板数据格式不支持'));
+      };
+    });
+    // Start the write before asynchronous canvas encoding completes, so that
+    // the clipboard request keeps the originating keyboard/click activation.
+    if (kind === 'image/png') {
+      if (!window.ClipboardItem) throw new Error('当前浏览器不支持复制图片');
+      await navigator.clipboard.write([new ClipboardItem({'image/png': dataPromise})]);
+    } else {
+      await navigator.clipboard.writeText(await dataPromise);
+    }
+    port.postMessage({ok: true});
+  } catch (error) {
+    port.postMessage({ok: false, error: error.message});
+  } finally { clearTimeout(timer); port.close(); }
+});
+document.addEventListener('keydown', event => {
+  if (!pixelDeskOpen() || !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'c' || dialog.open || event.target.closest('input, textarea, select, [contenteditable]') || String(window.getSelection() || '')) return;
+  // Even when the library toolbar has focus, Ctrl+C copies the editor canvas.
+  event.preventDefault();
+  preview.contentWindow.postMessage({type:'pixeldesk:copy-request'}, '*');
+});
 const dialog = byId('editor');
 const form = byId('form');
 const file = byId('file');
@@ -193,6 +233,7 @@ async function showRoute() {
     byId('reader-title').textContent = activeDoc.title;
     byId('reader-meta').textContent = `${activeDoc.category} · ${activeDoc.fileName}`;
     byId('edit').hidden = !manage;
+    preview.setAttribute('sandbox', staticMode && id === pixelDeskId ? 'allow-scripts allow-downloads' : 'allow-scripts');
     if (preview.dataset.document !== id || !preview.hasAttribute('src')) preview.src = data.preview;
     preview.dataset.document = id;
     byId('library').hidden = true;
