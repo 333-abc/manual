@@ -39,12 +39,17 @@ window.addEventListener('message', async event => {
     port.postMessage({ok: false, error: error.message});
   } finally { clearTimeout(timer); port.close(); }
 });
-document.addEventListener('keydown', event => {
-  if (!pixelDeskOpen() || !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'c' || dialog.open || event.target.closest('input, textarea, select, [contenteditable]') || String(window.getSelection() || '')) return;
-  // Even when the library toolbar has focus, Ctrl+C copies the editor canvas.
+function requestPixelDeskCopy(event) {
+  const selected = window.getSelection();
+  if (!pixelDeskOpen() || dialog.open || event.target.closest?.('input, textarea, select, [contenteditable]') || (selected && !selected.isCollapsed && selected.toString())) return;
+  // Even when the library toolbar has focus, copy targets the editor canvas.
   event.preventDefault();
   preview.contentWindow.postMessage({type:'pixeldesk:copy-request'}, '*');
+}
+document.addEventListener('keydown', event => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'c') requestPixelDeskCopy(event);
 });
+document.addEventListener('copy', requestPixelDeskCopy, true);
 const dialog = byId('editor');
 const form = byId('form');
 const file = byId('file');
