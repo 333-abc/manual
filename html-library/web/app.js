@@ -280,7 +280,7 @@ async function showRoute() {
     byId('reader-meta').textContent = `${activeDoc.category} · ${activeDoc.fileName}`;
     byId('edit').hidden = !manage;
     preview.setAttribute('sandbox', staticMode && id === pixelDeskId ? 'allow-scripts allow-downloads' : 'allow-scripts');
-    if (preview.dataset.document !== id || !preview.hasAttribute('src')) { pixelDeskReady = false; preview.src = staticMode && id === pixelDeskId ? data.preview + '?v=20261229-ai4' : data.preview; }
+    if (preview.dataset.document !== id || !preview.hasAttribute('src')) { pixelDeskReady = false; preview.src = staticMode && id === pixelDeskId ? data.preview + '?v=20261230-paint5' : data.preview; }
     preview.dataset.document = id;
     byId('library').hidden = true;
     byId('reader').hidden = false;
